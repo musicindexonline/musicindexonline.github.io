@@ -27,11 +27,16 @@ export async function synchronizeCatalog(currentCatalog, {
   }
 
   const catalog = await download(manifest, {manifestSource: source})
-  let cacheWriteError = null
   try {
     await save(catalog)
   } catch (error) {
-    cacheWriteError = error
+    return {
+      updated: false,
+      reason: 'cache-write-failed',
+      catalog,
+      manifest,
+      cacheWriteError: error,
+    }
   }
-  return {updated: true, catalog, manifest, cacheWriteError}
+  return {updated: true, catalog, manifest}
 }

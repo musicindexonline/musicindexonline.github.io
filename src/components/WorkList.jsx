@@ -12,10 +12,6 @@ function WorkList({
                     page,
                     onPageChange,
                     itemsPerPage,
-                    onCopyText,
-                    clickCopyEnabled,
-                    clickCopyRules,
-                    buildCopyText,
                     composerMap
                   }) {
   const localPage = page || 1
@@ -53,12 +49,8 @@ function WorkList({
     <Box>
       {currentPageData.map((work, index) => (
         <WorkCard
-          key={`${work.composer}-${work.title}-${index}`}
+          key={work.workId || `${work.composer}-${work.title}-${index}`}
           work={work}
-          onCopyText={onCopyText}
-          clickCopyEnabled={clickCopyEnabled}
-          clickCopyRules={clickCopyRules}
-          buildCopyText={buildCopyText}
         />
       ))}
 

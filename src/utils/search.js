@@ -11,8 +11,12 @@ function getMatchScore(work, keywords, composerMap) {
     work.composer,
     getComposerShort(work.composer, composerMap),
     work.title,
+    work.titleAlias,
     work.op,
     work.period,
+    ...(work.identifiers || []),
+    ...(work.key || []),
+    ...(work.medium || []),
     ...(work.movements || [])
   ]
     .filter(Boolean)
@@ -102,6 +106,20 @@ export function filterWorks(data, searchTerm, filters, composerMap = {}) {
     result = result.filter(work => filters.period.includes(work.period))
   }
 
+  if (filters.key && filters.key.length > 0) {
+    result = result.filter(
+      work => Array.isArray(work.key)
+        && work.key.some(value => filters.key.includes(value)),
+    )
+  }
+
+  if (filters.medium && filters.medium.length > 0) {
+    result = result.filter(
+      work => Array.isArray(work.medium)
+        && work.medium.some(value => filters.medium.includes(value)),
+    )
+  }
+
   return result
 }
 
@@ -118,4 +136,22 @@ export function getAllGenres(data) {
 export function getAllPeriods(data) {
   if (!Array.isArray(data)) return []
   return [...new Set(data.filter(w => w.period).map(w => w.period))].sort()
+}
+
+export function getAllKeys(data) {
+  if (!Array.isArray(data)) return []
+  return [
+    ...new Set(
+      data.flatMap(work => Array.isArray(work.key) ? work.key : []),
+    ),
+  ].sort()
+}
+
+export function getAllMediums(data) {
+  if (!Array.isArray(data)) return []
+  return [
+    ...new Set(
+      data.flatMap(work => Array.isArray(work.medium) ? work.medium : []),
+    ),
+  ].sort()
 }

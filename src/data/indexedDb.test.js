@@ -8,20 +8,25 @@ import {
 
 function catalog(catalogVersion, title = 'Work') {
   return {
-    schemaVersion: '1.0.0',
+    schemaVersion: '2.0.0',
     catalogVersion,
     publishedAt: null,
-    music: [
+    works: [
       {
-        composer: 'Composer',
-        title,
-        op: '1',
+        composerId: 'composer',
+        workId: `composer-${catalogVersion}`,
+        title: {preferred: title},
         genre: 'Genre',
-        period: 'Period',
-        movements: [],
       },
     ],
-    composerMap: {Composer: 'Composer'},
+    composer: [
+      {
+        id: 'composer',
+        name: 'Composer',
+        shortName: 'Composer',
+        defaultPeriod: 'Modern',
+      },
+    ],
   }
 }
 
@@ -34,12 +39,14 @@ describe('catalog IndexedDB cache', () => {
     await deleteCatalogDatabase()
   })
 
-  it('stores and reads the current catalog', async () => {
+  it('stores and reads the current v2 catalog', async () => {
     await saveCatalog(catalog('sha256-one', 'First'))
     const cached = await readCurrentCatalog()
 
+    expect(cached.schemaVersion).toBe('2.0.0')
     expect(cached.catalogVersion).toBe('sha256-one')
-    expect(cached.music[0].title).toBe('First')
+    expect(cached.works[0].title.preferred).toBe('First')
+    expect(cached.composer[0].name).toBe('Composer')
   })
 
   it('atomically switches the current pointer to a new version', async () => {
@@ -48,6 +55,19 @@ describe('catalog IndexedDB cache', () => {
     const cached = await readCurrentCatalog()
 
     expect(cached.catalogVersion).toBe('sha256-two')
-    expect(cached.music[0].title).toBe('Second')
+    expect(cached.works[0].title.preferred).toBe('Second')
+  })
+
+  it('can read an existing v1 cache during the transition', async () => {
+    await saveCatalog({
+      schemaVersion: '1.0.0',
+      catalogVersion: 'sha256-v1',
+      music: [],
+      composerMap: {},
+    })
+
+    const cached = await readCurrentCatalog()
+    expect(cached.schemaVersion).toBe('1.0.0')
+    expect(cached.music).toEqual([])
   })
 })

@@ -20,6 +20,8 @@ function FilterBar({
                      composers,
                      genres,
                      periods,
+                     keys,
+                     mediums,
                      filters,
                      onFilterChange,
                      countText = '',
@@ -33,11 +35,21 @@ function FilterBar({
   }
 
   const clearFilters = () => {
-    onFilterChange({composer: [], genre: [], period: []})
+    onFilterChange({
+      composer: [],
+      genre: [],
+      period: [],
+      key: [],
+      medium: [],
+    })
   }
 
   const activeFilterCount =
-    (filters.composer || []).length + (filters.genre || []).length + (filters.period || []).length
+    (filters.composer || []).length
+    + (filters.genre || []).length
+    + (filters.period || []).length
+    + (filters.key || []).length
+    + (filters.medium || []).length
   const hasFilters = activeFilterCount > 0
 
   return (
@@ -215,7 +227,7 @@ function FilterBar({
                 ))}
               </Select>
             </FormControl>
-            <FormControl fullWidth size="small">
+            <FormControl fullWidth size="small" sx={{mb: 1.5}}>
               <InputLabel id="period-filter-label">Period</InputLabel>
               <Select
                 labelId="period-filter-label"
@@ -229,6 +241,42 @@ function FilterBar({
                   <MenuItem key={p} value={p}>
                     <Checkbox checked={(filters.period || []).includes(p)}/>
                     {p}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+            <FormControl fullWidth size="small" sx={{mb: 1.5}}>
+              <InputLabel id="key-filter-label">Key</InputLabel>
+              <Select
+                labelId="key-filter-label"
+                multiple
+                value={filters.key || []}
+                label="Key"
+                onChange={handleChange('key')}
+                renderValue={(selected) => selected.join(', ')}
+              >
+                {keys.map((key) => (
+                  <MenuItem key={key} value={key}>
+                    <Checkbox checked={(filters.key || []).includes(key)}/>
+                    {key}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+            <FormControl fullWidth size="small">
+              <InputLabel id="medium-filter-label">Medium</InputLabel>
+              <Select
+                labelId="medium-filter-label"
+                multiple
+                value={filters.medium || []}
+                label="Medium"
+                onChange={handleChange('medium')}
+                renderValue={(selected) => selected.join(', ')}
+              >
+                {mediums.map((medium) => (
+                  <MenuItem key={medium} value={medium}>
+                    <Checkbox checked={(filters.medium || []).includes(medium)}/>
+                    {medium}
                   </MenuItem>
                 ))}
               </Select>

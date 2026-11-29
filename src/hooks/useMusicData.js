@@ -1,5 +1,6 @@
 import {useEffect, useMemo, useState} from 'react'
 import {adaptCatalog} from '../data/catalogAdapter'
+import {schemaMajor} from '../data/catalogClient'
 import {readCurrentCatalog} from '../data/indexedDb'
 import {synchronizeCatalog} from '../data/catalogSync'
 
@@ -50,8 +51,10 @@ export default function useMusicData() {
 
       try {
         const cached = await readCurrentCatalog()
-        if (cached) {
+        if (cached && [1, 2].includes(schemaMajor(cached.schemaVersion))) {
           cachedCatalog = cached
+        } else if (cached) {
+          console.warn(`Ignoring unsupported cached catalog schema: ${cached.schemaVersion}`)
         }
       } catch (error) {
         console.warn('Unable to read catalog cache:', error)

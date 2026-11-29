@@ -1,6 +1,11 @@
-const DEFAULT_MANIFEST_URL = '/data/v1/stable.json'
-export const SUPPORTED_SCHEMA_MAJOR = 1
+const DEFAULT_MANIFEST_URL = '/data/v2/stable.json'
+export const SUPPORTED_SCHEMA_MAJOR = 2
 const REQUEST_TIMEOUT_MS = 5000
+
+const CATALOG_FILES = {
+  works: {count: 'array'},
+  composer: {count: 'array'},
+}
 
 function schemaMajor(version) {
   if (typeof version !== 'string') return null
@@ -22,7 +27,7 @@ function assertManifest(manifest) {
     throw new Error('Catalog manifest has no files')
   }
 
-  for (const key of ['music', 'composerMap']) {
+  for (const [key, definition] of Object.entries(CATALOG_FILES)) {
     const file = manifest.files[key]
     if (!file || typeof file !== 'object') {
       throw new Error(`Catalog manifest has no ${key} file`)
@@ -41,6 +46,9 @@ function assertManifest(manifest) {
     }
     if (!Number.isInteger(file.count) || file.count < 0) {
       throw new Error(`Invalid record count for ${key}`)
+    }
+    if (!definition.count) {
+      throw new Error(`Missing count rule for ${key}`)
     }
   }
 }
@@ -69,6 +77,12 @@ function formatHash(buffer) {
     .join('')
 }
 
+function recordCount(value, definition) {
+  return definition.count === 'array' && Array.isArray(value)
+    ? value.length
+    : -1
+}
+
 async function readAndVerifyFile(fetchImpl, manifestUrl, key, file, timeoutMs) {
   const response = await fetchWithTimeout(
     fetchImpl,
@@ -86,7 +100,7 @@ async function readAndVerifyFile(fetchImpl, manifestUrl, key, file, timeoutMs) {
   }
 
   const value = JSON.parse(new TextDecoder().decode(buffer))
-  const count = key === 'music' ? value.length : Object.keys(value).length
+  const count = recordCount(value, CATALOG_FILES[key])
   if (count !== file.count) {
     throw new Error(`Unexpected record count for ${key}: ${count}`)
   }
@@ -121,23 +135,24 @@ export async function downloadCatalog(manifest, {
   timeoutMs = REQUEST_TIMEOUT_MS,
 } = {}) {
   assertManifest(manifest)
-  const [music, composerMap] = await Promise.all([
-    readAndVerifyFile(fetchImpl, manifestSource, 'music', manifest.files.music, timeoutMs),
-    readAndVerifyFile(
-      fetchImpl,
-      manifestSource,
-      'composerMap',
-      manifest.files.composerMap,
-      timeoutMs,
-    ),
-  ])
+  const entries = await Promise.all(
+    Object.keys(CATALOG_FILES).map(async (key) => [
+      key,
+      await readAndVerifyFile(
+        fetchImpl,
+        manifestSource,
+        key,
+        manifest.files[key],
+        timeoutMs,
+      ),
+    ]),
+  )
 
   return {
     schemaVersion: manifest.schemaVersion,
     catalogVersion: manifest.catalogVersion,
     publishedAt: manifest.publishedAt || null,
-    music,
-    composerMap,
+    ...Object.fromEntries(entries),
   }
 }
 

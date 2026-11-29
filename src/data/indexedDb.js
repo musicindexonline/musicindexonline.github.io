@@ -64,19 +64,38 @@ export async function readCurrentCatalog() {
 }
 
 export async function saveCatalog(catalog) {
+  const major = Number.parseInt(String(catalog?.schemaVersion || '').split('.')[0], 10)
+  const isV1 = major === 1
+    && Array.isArray(catalog.music)
+    && catalog.composerMap
+    && typeof catalog.composerMap === 'object'
+  const isV2 = major === 2
+    && Array.isArray(catalog.works)
+    && Array.isArray(catalog.composer)
+  if (!isV1 && !isV2) {
+    throw new Error(`Cannot cache unsupported catalog schema: ${catalog?.schemaVersion}`)
+  }
+
   const database = await openCatalogDatabase()
   const transaction = database.transaction([META_STORE, VERSION_STORE], 'readwrite')
   const versionStore = transaction.objectStore(VERSION_STORE)
   const metaStore = transaction.objectStore(META_STORE)
 
-  versionStore.put({
+  const record = {
     schemaVersion: catalog.schemaVersion,
     catalogVersion: catalog.catalogVersion,
     publishedAt: catalog.publishedAt || null,
-    music: catalog.music,
-    composerMap: catalog.composerMap,
     downloadedAt: new Date().toISOString(),
-  })
+  }
+  if (isV1) {
+    record.music = catalog.music
+    record.composerMap = catalog.composerMap
+  } else {
+    record.works = catalog.works
+    record.composer = catalog.composer
+  }
+
+  versionStore.put(record)
   metaStore.put({
     id: 'current',
     schemaVersion: catalog.schemaVersion,

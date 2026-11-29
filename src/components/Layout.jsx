@@ -46,7 +46,16 @@ const searchInputSx = (theme) => ({
   },
 })
 
-function Layout({children, searchTerm, onSearchChange, toolbarAction}) {
+function Layout({
+  children,
+  searchTerm,
+  onSearchChange,
+  onSearchSubmit,
+  toolbarAction,
+  searchEnabled = true,
+  showFooter = true,
+  showBackButton = false,
+}) {
   const navigate = useNavigate()
   const location = useLocation()
   const theme = useTheme()
@@ -60,16 +69,19 @@ function Layout({children, searchTerm, onSearchChange, toolbarAction}) {
   const searchInputRef = useRef(null)
   const animTimerRef = useRef(null)
 
-  const showSearchInput = !!searchTerm || searchExpanded
   const onSettings = location.pathname === '/settings' || location.pathname === '/readme' || location.pathname === '/support'
+  const shouldShowBackButton = onSettings || showBackButton
+  const canSearch = searchEnabled && typeof onSearchChange === 'function'
+  const showSearchArea = canSearch && !onSettings
+  const showSearchInput = canSearch && (!!searchTerm || searchExpanded)
 
   useEffect(() => {
     window.scrollTo({top: 0, left: 0})
   }, [location.pathname, location.search, location.hash])
 
   useEffect(() => {
-    setBackButtonVisible(onSettings)
-  }, [onSettings])
+    setBackButtonVisible(shouldShowBackButton)
+  }, [shouldShowBackButton])
 
   useEffect(() => {
     if (searchExpanded && searchInputRef.current) {
@@ -117,10 +129,29 @@ function Layout({children, searchTerm, onSearchChange, toolbarAction}) {
     }
   }
 
+  const handleSearchKeyDown = (event) => {
+    if (event.key === 'Enter') {
+      event.preventDefault()
+      onSearchSubmit?.()
+    }
+  }
+
   const showTitle = !isVeryCompact && (!isCompact || !showSearchInput) && !titleHidden
 
   const handleLogoClick = () => {
-    window.scrollTo({top: 0, behavior: 'smooth'})
+    if (location.pathname === '/') {
+      window.scrollTo({top: 0, behavior: 'smooth'})
+    } else {
+      navigate('/')
+    }
+  }
+
+  const handleBack = () => {
+    if (location.key && location.key !== 'default') {
+      navigate(-1)
+    } else {
+      navigate('/')
+    }
   }
 
   return (
@@ -130,7 +161,7 @@ function Layout({children, searchTerm, onSearchChange, toolbarAction}) {
         <Toolbar sx={{overflow: 'hidden'}}>
           <Slide direction="right" in={backButtonVisible} mountOnEnter unmountOnExit timeout={250}>
             <IconButton
-              onClick={() => navigate('/')}
+              onClick={handleBack}
               sx={{
                 flexShrink: 0,
                 mr: 2,
@@ -198,7 +229,7 @@ function Layout({children, searchTerm, onSearchChange, toolbarAction}) {
 
           {isCompact ? (
             <>
-              <Slide direction="left" in={!onSettings} mountOnEnter unmountOnExit timeout={250}>
+              <Slide direction="left" in={showSearchArea} mountOnEnter unmountOnExit timeout={250}>
                 <Box sx={{
                   display: 'flex',
                   alignItems: 'center',
@@ -221,6 +252,7 @@ function Layout({children, searchTerm, onSearchChange, toolbarAction}) {
                         placeholder="Search"
                         value={searchTerm}
                         onChange={(e) => onSearchChange(e.target.value)}
+                        onKeyDown={handleSearchKeyDown}
                         size="small"
                         inputRef={searchInputRef}
                         onBlur={handleSearchBlur}
@@ -247,11 +279,12 @@ function Layout({children, searchTerm, onSearchChange, toolbarAction}) {
               </Slide>
             </>
           ) : (
-            <Slide direction="left" in={!onSettings} mountOnEnter unmountOnExit timeout={250}>
+            <Slide direction="left" in={showSearchArea} mountOnEnter unmountOnExit timeout={250}>
               <TextField
                 placeholder="Search"
                 value={searchTerm}
                 onChange={(e) => onSearchChange(e.target.value)}
+                onKeyDown={handleSearchKeyDown}
                 size="small"
                 sx={{
                   width: {xs: '55%', sm: '40%', md: '320px'},
@@ -286,11 +319,13 @@ function Layout({children, searchTerm, onSearchChange, toolbarAction}) {
       <Box sx={{height: {xs: '56px', sm: '64px'}}}/>
       <Container component="main" maxWidth="lg" sx={{py: 3}}>
         {children}
-        <Box component="footer" sx={{mt: 4, py: 3, textAlign: 'center', borderTop: 1, borderColor: 'divider'}}>
-          <Typography variant="body2" color="text.secondary">
-            © 2026 Music Index Online
-          </Typography>
-        </Box>
+        {showFooter && (
+          <Box component="footer" sx={{mt: 4, py: 3, textAlign: 'center', borderTop: 1, borderColor: 'divider'}}>
+            <Typography variant="body2" color="text.secondary">
+              © 2026 Music Index Online
+            </Typography>
+          </Box>
+        )}
       </Container>
     </Box>
   )

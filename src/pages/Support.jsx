@@ -4,16 +4,14 @@ import {
   Box,
   Typography,
   Button,
-  useTheme,
 } from '@mui/material'
 import Layout from '../components/Layout'
 
 function Support() {
   const navigate = useNavigate()
-  const theme = useTheme()
 
   return (
-    <Layout>
+    <Layout showFooter={false}>
       <Box
         sx={{
           mt: 4,
@@ -31,7 +29,6 @@ function Support() {
             fontFamily: '"Playfair Display", "EB Garamond", Georgia, serif',
             fontWeight: 700,
             mb: 4,
-            color: theme.palette.primary.main,
           }}
         >
           Thank you for your support

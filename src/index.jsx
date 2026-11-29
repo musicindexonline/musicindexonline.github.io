@@ -1,9 +1,12 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
-import {HashRouter, Routes, Route, Navigate} from 'react-router-dom'
+import {HashRouter, Routes, Route} from 'react-router-dom'
 import {ThemeProvider} from '@mui/material/styles'
 import CssBaseline from '@mui/material/CssBaseline'
 import App from './App'
+import Home from './pages/Home'
+import WorkDetail from './pages/WorkDetail'
+import NotFound from './pages/NotFound'
 import Settings from './pages/Settings'
 import Readme from './pages/Readme'
 import Support from './pages/Support'
@@ -32,8 +35,11 @@ function Root() {
       <CssBaseline/>
       <HashRouter>
         <Routes>
-          <Route path="/" element={<App onToggleTheme={toggleMode} themeMode={mode} clickCopyEnabled={clickCopyEnabled}
-                                        clickCopyRules={clickCopyRules} itemsPerPage={itemsPerPage}/>}/>
+          <Route path="/" element={<Home/>}/>
+          <Route path="/works" element={<App onToggleTheme={toggleMode} themeMode={mode}
+                                         clickCopyEnabled={clickCopyEnabled}
+                                         clickCopyRules={clickCopyRules} itemsPerPage={itemsPerPage}/>}/>
+          <Route path="/works/:workId" element={<WorkDetail/>}/>
           <Route
             path="/settings"
             element={<Settings themeMode={mode} onSetThemeMode={setMode} fontSizeScale={fontSizeScale}
@@ -44,7 +50,7 @@ function Root() {
           />
           <Route path="/readme" element={<Readme/>}/>
           <Route path="/support" element={<Support/>}/>
-          <Route path="*" element={<Navigate to="/" replace/>}/>
+          <Route path="*" element={<NotFound/>}/>
         </Routes>
       </HashRouter>
     </ThemeProvider>
