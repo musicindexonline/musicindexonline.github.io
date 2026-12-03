@@ -1,4 +1,4 @@
-import React, {useLayoutEffect, useRef} from 'react'
+import React, {useEffect, useRef} from 'react'
 
 const POINT_XS = Array.from({length: 41}, (_, index) => index / 40)
 const LINE_COUNT = 5
@@ -37,9 +37,10 @@ function StaffLines({interactionRef}) {
   const svgRef = useRef(null)
   const pathRefs = useRef([])
 
-  useLayoutEffect(() => {
-    const interactionElement = interactionRef.current
+  useEffect(() => {
     const svgElement = svgRef.current
+    const interactionElement = interactionRef.current
+      || svgElement?.closest('.home-hero')
     if (!interactionElement || !svgElement) return undefined
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
