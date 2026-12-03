@@ -55,6 +55,7 @@ function Layout({
   searchEnabled = true,
   showFooter = true,
   showBackButton = false,
+  fullWidth = false,
 }) {
   const navigate = useNavigate()
   const location = useLocation()
@@ -317,7 +318,12 @@ function Layout({
         </Toolbar>
       </AppBar>
       <Box sx={{height: {xs: '56px', sm: '64px'}}}/>
-      <Container component="main" maxWidth="lg" sx={{py: 3}}>
+      <Container
+        component="main"
+        maxWidth={fullWidth ? false : 'lg'}
+        disableGutters={fullWidth}
+        sx={{py: fullWidth ? 0 : 3}}
+      >
         {children}
         {showFooter && (
           <Box component="footer" sx={{mt: 4, py: 3, textAlign: 'center', borderTop: 1, borderColor: 'divider'}}>
