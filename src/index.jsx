@@ -1,6 +1,6 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
-import {HashRouter, Routes, Route} from 'react-router-dom'
+import {HashRouter, Routes, Route, Navigate} from 'react-router-dom'
 import {ThemeProvider} from '@mui/material/styles'
 import CssBaseline from '@mui/material/CssBaseline'
 import App from './App'
@@ -48,7 +48,8 @@ function Root() {
                                onSetClickCopyRules={setClickCopyRules} itemsPerPage={itemsPerPage}
                                onSetItemsPerPage={setItemsPerPage}/>}
           />
-          <Route path="/readme" element={<Readme/>}/>
+          <Route path="/about" element={<Readme/>}/>
+          <Route path="/readme" element={<Navigate to="/about" replace/>}/>
           <Route path="/support" element={<Support/>}/>
           <Route path="*" element={<NotFound/>}/>
         </Routes>

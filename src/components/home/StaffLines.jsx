@@ -33,14 +33,14 @@ function smoothPath(points) {
   return path
 }
 
-function StaffLines({interactionRef}) {
+function StaffLines({interactionRef, interactionSelector = '.home-hero'}) {
   const svgRef = useRef(null)
   const pathRefs = useRef([])
 
   useEffect(() => {
     const svgElement = svgRef.current
-    const interactionElement = interactionRef.current
-      || svgElement?.closest('.home-hero')
+    const interactionElement = interactionRef?.current
+      || svgElement?.closest(interactionSelector)
     if (!interactionElement || !svgElement) return undefined
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -180,7 +180,7 @@ function StaffLines({interactionRef}) {
       interactionElement.removeEventListener('pointerleave', handlePointerLeave)
       if (frame !== null) window.cancelAnimationFrame(frame)
     }
-  }, [interactionRef])
+  }, [interactionRef, interactionSelector])
 
   return (
     <svg ref={svgRef} className="staff-lines" aria-hidden="true">

@@ -70,7 +70,7 @@ function Layout({
   const searchInputRef = useRef(null)
   const animTimerRef = useRef(null)
 
-  const onSettings = location.pathname === '/settings' || location.pathname === '/readme' || location.pathname === '/support'
+  const onSettings = location.pathname === '/settings' || location.pathname === '/about' || location.pathname === '/support'
   const shouldShowBackButton = onSettings || showBackButton
   const canSearch = searchEnabled && typeof onSearchChange === 'function'
   const showSearchArea = canSearch && !onSettings
@@ -310,7 +310,13 @@ function Layout({
           )}
           {toolbarAction && (
             <Slide direction="left" in={true} mountOnEnter unmountOnExit timeout={250}>
-              <Box sx={{ flexShrink: 0, ml: !showTitle ? 'auto' : 1 }}>
+              <Box sx={{
+                display: 'flex',
+                alignItems: 'center',
+                alignSelf: 'stretch',
+                flexShrink: 0,
+                ml: !showTitle ? 'auto' : 1,
+              }}>
                 {toolbarAction}
               </Box>
             </Slide>

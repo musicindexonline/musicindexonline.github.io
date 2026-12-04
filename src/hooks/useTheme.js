@@ -1,4 +1,3 @@
-// D:/MusicIndexOnline/src/hooks/useTheme.js
 import {useState, useEffect, useCallback} from 'react'
 
 export default function useTheme() {

@@ -578,7 +578,7 @@ function Settings({
                 variant="outlined"
                 size="small"
                 startIcon={!isCompact ? <span className="mdi mdi-open-in-new"/> : undefined}
-                onClick={() => navigate('/readme')}
+                onClick={() => navigate('/about')}
                 sx={{
                   fontFamily: '"EB Garamond", serif',
                   textTransform: 'none',
@@ -596,7 +596,7 @@ function Settings({
                 {isCompact ? (
                   <span className="mdi mdi-open-in-new"/>
                 ) : (
-                  'README'
+                  'ABOUT'
                 )}
               </Button>
             </Box>
